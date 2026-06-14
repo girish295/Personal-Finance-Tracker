@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Edit Transaction — Finance Tracker{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('history') }}" class="back-link">← Back to History</a>
+    <h1>Edit Transaction</h1>
+  </div>
+</div>
+
+<div class="form-card">
+  <form method="POST">
+    <div class="type-toggle">
+      <button type="button" class="toggle-btn income-btn {% if txn.type=='income' %}active{% endif %}" onclick="setType('income')">📈 Income</button>
+      <button type="button" class="toggle-btn expense-btn {% if txn.type=='expense' %}active{% endif %}" onclick="setType('expense')">📉 Expense</button>
+    </div>
+    <input type="hidden" name="type" id="typeInput" value="{{ txn.type }}">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Amount (₹) *</label>
+        <input type="number" name="amount" value="{{ txn.amount }}" min="1" step="0.01" required>
+      </div>
+      <div class="form-group">
+        <label>Date *</label>
+        <input type="date" name="date" value="{{ txn.date }}" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Category *</label>
+      <select name="category" id="categorySelect" required>
+        <optgroup label="Income Categories" id="incomeGroup" {% if txn.type=='expense' %}style="display:none"{% endif %}>
+          {% for cat in income_cats %}
+          <option value="{{ cat }}" {% if txn.category==cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Expense Categories" id="expenseGroup" {% if txn.type=='income' %}style="display:none"{% endif %}>
+          {% for cat in expense_cats %}
+          <option value="{{ cat }}" {% if txn.category==cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <input type="text" name="description" value="{{ txn.description or '' }}" placeholder="e.g. Monthly salary...">
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('history') }}" class="cancel-btn">Cancel</a>
+      <button type="submit" class="submit-btn">Update Transaction</button>
+    </div>
+  </form>
+</div>
+
+<script>
+function setType(type) {
+  document.getElementById('typeInput').value = type;
+  document.querySelector('.income-btn').classList.toggle('active', type === 'income');
+  document.querySelector('.expense-btn').classList.toggle('active', type === 'expense');
+  document.getElementById('incomeGroup').style.display  = type === 'income'  ? '' : 'none';
+  document.getElementById('expenseGroup').style.display = type === 'expense' ? '' : 'none';
+  document.getElementById('categorySelect').value = '';
+}
+</script>
+{% endblock %}

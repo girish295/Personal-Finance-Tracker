@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Finance Tracker{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>My Finance Dashboard</h1>
+    <p class="subtitle">{{ current_month }} Overview</p>
+  </div>
+  <a href="{{ url_for('add_transaction') }}" class="add-btn">+ Add Transaction</a>
+</div>
+
+<!-- TOTAL STATS -->
+<div class="stats-grid">
+  <div class="stat-card balance">
+    <div class="stat-icon">💳</div>
+    <div class="stat-info">
+      <span class="stat-label">Total Balance</span>
+      <span class="stat-value {% if balance < 0 %}negative{% endif %}">
+        ₹{{ "{:,.2f}".format(balance) }}
+      </span>
+    </div>
+  </div>
+  <div class="stat-card income">
+    <div class="stat-icon">📈</div>
+    <div class="stat-info">
+      <span class="stat-label">Total Income</span>
+      <span class="stat-value green">₹{{ "{:,.2f}".format(total_income) }}</span>
+    </div>
+  </div>
+  <div class="stat-card expense">
+    <div class="stat-icon">📉</div>
+    <div class="stat-info">
+      <span class="stat-label">Total Expense</span>
+      <span class="stat-value red">₹{{ "{:,.2f}".format(total_expense) }}</span>
+    </div>
+  </div>
+  <div class="stat-card savings">
+    <div class="stat-icon">🏦</div>
+    <div class="stat-info">
+      <span class="stat-label">This Month Saved</span>
+      <span class="stat-value {% if month_income - month_expense < 0 %}negative{% else %}green{% endif %}">
+        ₹{{ "{:,.2f}".format(month_income - month_expense) }}
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- THIS MONTH -->
+<div class="month-row">
+  <div class="month-card">
+    <span class="month-label">📅 This Month Income</span>
+    <span class="month-val green">₹{{ "{:,.2f}".format(month_income) }}</span>
+  </div>
+  <div class="month-card">
+    <span class="month-label">📅 This Month Expense</span>
+    <span class="month-val red">₹{{ "{:,.2f}".format(month_expense) }}</span>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="charts-grid">
+  <div class="chart-card">
+    <h3>Expense by Category</h3>
+    {% if expense_by_cat %}
+    <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+    {% else %}
+    <p class="no-data">No expense data yet</p>
+    {% endif %}
+  </div>
+  <div class="chart-card">
+    <h3>Monthly Income vs Expense</h3>
+    {% if monthly_trend %}
+    <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+    {% else %}
+    <p class="no-data">No data yet</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- RECENT TRANSACTIONS -->
+<div class="section-header">
+  <h2>Recent Transactions</h2>
+  <a href="{{ url_for('history') }}" class="view-all">View All →</a>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Category</th>
+        <th>Description</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in recent %}
+      <tr>
+        <td>{{ t.date.strftime('%d %b %Y') }}</td>
+        <td><span class="type-badge {{ t.type }}">{{ t.type.title() }}</span></td>
+        <td><span class="cat-tag">{{ t.category }}</span></td>
+        <td class="desc">{{ t.description or '—' }}</td>
+        <td class="amount {{ t.type }}">
+          {% if t.type == 'income' %}+{% else %}-{% endif %}₹{{ "{:,.2f}".format(t.amount) }}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">No transactions yet. <a href="{{ url_for('add_transaction') }}">Add one →</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+const expCats   = {{ expense_by_cat | map(attribute='category') | list | tojson }};
+const expAmts   = {{ expense_by_cat | map(attribute='total') | list | tojson }};
+const months    = {{ monthly_trend | map(attribute='month') | list | tojson }};
+const incomes   = {{ monthly_trend | map(attribute='income') | list | tojson }};
+const expenses  = {{ monthly_trend | map(attribute='expense') | list | tojson }};
+const monthNames = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+</script>
+{% endblock %}

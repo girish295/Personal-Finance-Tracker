@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Add Transaction — Finance Tracker{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('index') }}" class="back-link">← Back to Dashboard</a>
+    <h1>Add Transaction</h1>
+  </div>
+</div>
+
+<div class="form-card">
+  <form method="POST" id="txnForm">
+
+    <!-- TYPE TOGGLE -->
+    <div class="type-toggle">
+      <button type="button" class="toggle-btn income-btn active" onclick="setType('income')">
+        📈 Income
+      </button>
+      <button type="button" class="toggle-btn expense-btn" onclick="setType('expense')">
+        📉 Expense
+      </button>
+    </div>
+    <input type="hidden" name="type" id="typeInput" value="income">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Amount (₹) *</label>
+        <input type="number" name="amount" placeholder="e.g. 1500" min="1" step="0.01" required>
+      </div>
+      <div class="form-group">
+        <label>Date *</label>
+        <input type="date" name="date" value="{{ today }}" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Category *</label>
+      <select name="category" id="categorySelect" required>
+        <option value="">Select Category</option>
+        <optgroup label="Income Categories" id="incomeGroup">
+          {% for cat in income_cats %}
+          <option value="{{ cat }}">{{ cat }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Expense Categories" id="expenseGroup" style="display:none">
+          {% for cat in expense_cats %}
+          <option value="{{ cat }}">{{ cat }}</option>
+          {% endfor %}
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <input type="text" name="description" placeholder="e.g. Monthly salary, Grocery shopping...">
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('index') }}" class="cancel-btn">Cancel</a>
+      <button type="submit" class="submit-btn" id="submitBtn">Add Income</button>
+    </div>
+  </form>
+</div>
+
+<script>
+function setType(type) {
+  document.getElementById('typeInput').value = type;
+  document.getElementById('submitBtn').textContent = type === 'income' ? 'Add Income' : 'Add Expense';
+  document.querySelector('.income-btn').classList.toggle('active', type === 'income');
+  document.querySelector('.expense-btn').classList.toggle('active', type === 'expense');
+  document.getElementById('incomeGroup').style.display  = type === 'income'  ? '' : 'none';
+  document.getElementById('expenseGroup').style.display = type === 'expense' ? '' : 'none';
+  document.getElementById('categorySelect').value = '';
+  document.querySelector('.submit-btn').className = type === 'income'
+    ? 'submit-btn income-submit' : 'submit-btn expense-submit';
+}
+</script>
+{% endblock %}
